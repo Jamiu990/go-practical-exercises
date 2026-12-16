@@ -225,32 +225,6 @@ func main() {
 			fmt.Println("Invalid choice. Please try again.")
 		}
 	}
-
-	// intApply, err := account1.ApplyAnnualInterest(scanner)
-	// if err != nil {
-	// 	fmt.Println("Error:", err)
-	// } else {
-	// 	fmt.Printf("Annual interest of %.2f applied to account %s\n", intApply, account1.accountNumber)
-	// }
-
-	// account1.DisplayAccountDetails()
-	// acc1, err := account1.AnnualInterest("1234567890")
-	// if err != nil {
-	// 	fmt.Println("Error:", err)
-	// }
-	// fmt.Println("Account 1 Annual Interest:", acc1)
-
-	// acc2, err := account2.Withdraw(1000000)
-	// if err != nil {
-	// 	fmt.Println("Error:", err)
-	// }
-	// fmt.Println("Account 2 Balance:", acc2)
-
-	// acc3, err := account3.Withdraw(50000)
-	// if err != nil {
-	// 	fmt.Println("Error:", err)
-	// }
-	// fmt.Println("Account 3 Balance:", acc3)
 }
 
 func readLine(scanner *bufio.Scanner, prompt string) (string, error) {
@@ -383,4 +357,41 @@ func createAccount(accounts []*BankAccount, scanner *bufio.Scanner) (*BankAccoun
 	newAccount.interestRate = 0.02
 
 	return &newAccount, nil
+}
+
+func transferMoney(accounts []*BankAccount, scanner *bufio.Scanner) (int64, int64, error) {
+	var sender *BankAccount
+	var err error
+	// accNumber, err := readString(scanner, "Enter your account number: ")
+	// if err != nil {
+	// 	return 0, 0, fmt.Errorf("Error: %s", err)
+	// }
+
+	for {
+		_, sender, err = bankVerify(accounts, scanner)
+		if err != nil {
+			fmt.Printf("Error: %s", err)
+			continue
+		}
+
+		sender.accountNumber = sender
+
+		// accNumber, err := readString(scanner, "Enter your account number: ")
+		// if err != nil {
+		// 	return 0, 0, fmt.Errorf("Error: %s", err)
+		// }
+
+		// correctAccNum, err = findAccount(accounts, accNumber)
+		// if err != nil {
+		// 	fmt.Errorf("Error: %s", err)
+		// 	continue
+		// }
+
+		// accounts = correctAccNum
+		break
+	}
+
+	for {
+
+	}
 }
