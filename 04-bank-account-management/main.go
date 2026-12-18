@@ -187,10 +187,17 @@ func main() {
 			if err != nil {
 				fmt.Println("Error:", err)
 			} else {
-				fmt.Printf("Deposit successful. New balance: %d\n", newBalance)
+				fmt.Printf("Withdrawal successful. New balance: %d\n", newBalance)
 			}
 		case "6":
-			// Transfer Money
+			senderBalance, beneficiaryBalance, err := transferMoney(accounts, scanner)
+			if err != nil {
+				fmt.Println(err)
+				continue
+			} else {
+				fmt.Printf("Withdrawal successful. Sender balance: %d\n", senderBalance)
+				fmt.Printf("Withdrawal successful. Beneficiary balance: %d\n", beneficiaryBalance)
+			}
 		case "7":
 			// Calculate Annual Interest
 			accNumber, account, err := bankVerify(accounts, scanner)
@@ -360,38 +367,47 @@ func createAccount(accounts []*BankAccount, scanner *bufio.Scanner) (*BankAccoun
 }
 
 func transferMoney(accounts []*BankAccount, scanner *bufio.Scanner) (int64, int64, error) {
-	var sender *BankAccount
+	var sender, recipient *BankAccount
 	var err error
-	// accNumber, err := readString(scanner, "Enter your account number: ")
-	// if err != nil {
-	// 	return 0, 0, fmt.Errorf("Error: %s", err)
-	// }
 
 	for {
 		_, sender, err = bankVerify(accounts, scanner)
 		if err != nil {
-			fmt.Printf("Error: %s", err)
+			fmt.Printf("Error: %s\n", err)
 			continue
 		}
-
-		sender.accountNumber = sender
-
-		// accNumber, err := readString(scanner, "Enter your account number: ")
-		// if err != nil {
-		// 	return 0, 0, fmt.Errorf("Error: %s", err)
-		// }
-
-		// correctAccNum, err = findAccount(accounts, accNumber)
-		// if err != nil {
-		// 	fmt.Errorf("Error: %s", err)
-		// 	continue
-		// }
-
-		// accounts = correctAccNum
 		break
 	}
 
 	for {
+		_, recipient, err = bankVerify(accounts, scanner)
+		if err != nil {
+			fmt.Printf("Error: %s\n", err)
+			continue
+		}
 
+		if accountExists(accounts, recipient.accountNumber) == false {
+			fmt.Printf("Error: account %s does not exist. Please try another account number.\n", recipient.accountNumber)
+			continue
+		}
+
+		if recipient.accountNumber == sender.accountNumber {
+			fmt.Printf("Error: beneficiary account is the same as the sender's account\n")
+			continue
+		}
+		break
 	}
+
+	transferAmount, err := readInt(scanner, "Enter transfer amount: ")
+
+	// withdrawal 
+	_, err = sender.Withdraw(sender.accountNumber, transferAmount)
+	if err != nil {
+		return sender.balance, recipient.balance, fmt.Errorf("Error: %s", err)
+	} else {
+		// deposit
+		_, err = recipient.Deposit(recipient.accountNumber, transferAmount)
+	}
+
+	return sender.balance, recipient.balance, nil
 }
