@@ -143,7 +143,7 @@ func main() {
 			}
 		case "3":
 			// View account details
-			_, account, err := bankVerify(accounts, scanner)
+			_, account, err := bankVerify(accounts, scanner, "Enter account number: ")
 			if err != nil {
 				fmt.Println("Error:", err)
 				continue
@@ -152,7 +152,7 @@ func main() {
 			account.DisplayAccountDetails()
 		case "4":
 			// Deposit Money
-			accNumber, account, err := bankVerify(accounts, scanner)
+			accNumber, account, err := bankVerify(accounts, scanner, "Enter account number: ")
 			if err != nil {
 				fmt.Println("Error:", err)
 				continue
@@ -172,7 +172,7 @@ func main() {
 			}
 		case "5":
 			// Withdraw Money
-			accNumber, account, err := bankVerify(accounts, scanner)
+			accNumber, account, err := bankVerify(accounts, scanner, "Enter account number: ")
 			if err != nil {
 				fmt.Println("Error:", err)
 				continue
@@ -200,7 +200,7 @@ func main() {
 			}
 		case "7":
 			// Calculate Annual Interest
-			accNumber, account, err := bankVerify(accounts, scanner)
+			accNumber, account, err := bankVerify(accounts, scanner, "Enter account number: ")
 			if err != nil {
 				fmt.Println("Error:", err)
 				continue
@@ -213,7 +213,7 @@ func main() {
 				fmt.Printf("Annual interest: %.2f\n", annualInterest)
 			}
 		case "8":
-			accNumber, account, err := bankVerify(accounts, scanner)
+			accNumber, account, err := bankVerify(accounts, scanner, "Enter account number: ")
 			if err != nil {
 				fmt.Println("Error:", err)
 				continue
@@ -305,8 +305,8 @@ func findAccount(accounts []*BankAccount, accNumber string) (*BankAccount, error
 	return nil, fmt.Errorf("account %s was not found", accNumber)
 }
 
-func bankVerify(accounts []*BankAccount, scanner *bufio.Scanner) (string, *BankAccount, error) {
-	accNumber, err := readString(scanner, "Enter account number: ")
+func bankVerify(accounts []*BankAccount, scanner *bufio.Scanner, prompt string) (string, *BankAccount, error) {
+	accNumber, err := readString(scanner, prompt)
 	if err != nil {
 		return accNumber, nil, err
 	}
@@ -371,7 +371,7 @@ func transferMoney(accounts []*BankAccount, scanner *bufio.Scanner) (int64, int6
 	var err error
 
 	for {
-		_, sender, err = bankVerify(accounts, scanner)
+		_, sender, err = bankVerify(accounts, scanner, "Enter sender account number: ")
 		if err != nil {
 			fmt.Printf("Error: %s\n", err)
 			continue
@@ -380,16 +380,11 @@ func transferMoney(accounts []*BankAccount, scanner *bufio.Scanner) (int64, int6
 	}
 
 	for {
-		_, recipient, err = bankVerify(accounts, scanner)
+		_, recipient, err = bankVerify(accounts, scanner, "Enter recipient account number: ")
 		if err != nil {
 			fmt.Printf("Error: %s\n", err)
 			continue
 		}
-
-		// if accountExists(accounts, recipient.accountNumber) == false {
-		// 	fmt.Printf("Error: account %s does not exist. Please try another account number.\n", recipient.accountNumber)
-		// 	continue
-		// }
 
 		if recipient.accountNumber == sender.accountNumber {
 			fmt.Printf("Error: beneficiary account is the same as the sender's account\n")
