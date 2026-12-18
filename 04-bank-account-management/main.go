@@ -13,11 +13,11 @@ import (
 type BankAccount struct {
 	accountNumber string
 	owner         string
-	balance       int64
+	balance       float64
 	interestRate  float64
 }
 
-func (account *BankAccount) Deposit(accNumber string, amount int64) (int64, error) {
+func (account *BankAccount) Deposit(accNumber string, amount float64) (float64, error) {
 
 	if accNumber != account.accountNumber {
 		return account.balance, fmt.Errorf("account number does not match")
@@ -31,7 +31,7 @@ func (account *BankAccount) Deposit(accNumber string, amount int64) (int64, erro
 	return account.balance, nil
 }
 
-func (account *BankAccount) Withdraw(accNumber string, amount int64) (int64, error) {
+func (account *BankAccount) Withdraw(accNumber string, amount float64) (float64, error) {
 	if accNumber != account.accountNumber {
 		return account.balance, fmt.Errorf("account number does not match")
 	}
@@ -61,8 +61,8 @@ func (account *BankAccount) DisplayAccountDetails() {
 	fmt.Println("=========================================")
 	fmt.Println("Account Number:", account.accountNumber)
 	fmt.Println("Owner:", account.owner)
-	fmt.Println("Balance:", account.balance)
-	fmt.Println("Interest Rate:", account.interestRate)
+	fmt.Printf("Balance: %.2f\n", account.balance)
+	fmt.Printf("Interest Rate: %.2f\n", account.interestRate)
 	fmt.Println("=========================================")
 }
 
@@ -72,7 +72,7 @@ func (account *BankAccount) ApplyAnnualInterest(accNum string) (float64, error) 
 	}
 
 	interest := float64(account.balance) * account.interestRate
-	account.balance += int64(interest)
+	account.balance += interest
 	return interest, nil
 }
 
@@ -158,7 +158,7 @@ func main() {
 				continue
 			}
 
-			amount, err := readInt(scanner, "Enter amount to deposit: ")
+			amount, err := readFloat(scanner, "Enter amount to deposit: ", 0)
 			if err != nil {
 				fmt.Println("Error reading amount:", err)
 				continue
@@ -168,7 +168,7 @@ func main() {
 			if err != nil {
 				fmt.Println("Error:", err)
 			} else {
-				fmt.Printf("Deposit successful. New balance: %d\n", newBalance)
+				fmt.Printf("Deposit successful. New balance: %.2f\n", newBalance)
 			}
 		case "5":
 			// Withdraw Money
@@ -178,16 +178,17 @@ func main() {
 				continue
 			}
 
-			withdrawAmount, err := readInt(scanner, "Enter amount to withdraw: ")
+			withdrawAmount, err := readFloat(scanner, "Enter amount to withdraw: ", 0)
 			if err != nil {
 				fmt.Println("Error:", err)
+				continue
 			}
 
 			newBalance, err := account.Withdraw(accNumber, withdrawAmount)
 			if err != nil {
 				fmt.Println("Error:", err)
 			} else {
-				fmt.Printf("Withdrawal successful. New balance: %d\n", newBalance)
+				fmt.Printf("Withdrawal successful. New balance: %.2f\n", newBalance)
 			}
 		case "6":
 			senderBalance, beneficiaryBalance, err := transferMoney(accounts, scanner)
@@ -195,8 +196,8 @@ func main() {
 				fmt.Println(err)
 				continue
 			} else {
-				fmt.Printf("Withdrawal successful. Sender balance: %d\n", senderBalance)
-				fmt.Printf("Transfer successful. Beneficiary balance: %d\n", beneficiaryBalance)
+				fmt.Printf("Withdrawal successful. Sender balance: %.2f\n", senderBalance)
+				fmt.Printf("Transfer successful. Beneficiary balance: %.2f\n", beneficiaryBalance)
 			}
 		case "7":
 			// Calculate Annual Interest
@@ -223,7 +224,7 @@ func main() {
 			if err != nil {
 				fmt.Println("Error:", err)
 			} else {
-				fmt.Printf("Interest applied: %.2f New Account balance is: %d\n", appliedInterest, account.balance)
+				fmt.Printf("Interest applied: %.2f New Account balance is: %.2f\n", appliedInterest, account.balance)
 			}
 		case "9":
 			fmt.Println("Exiting...")
@@ -366,7 +367,7 @@ func createAccount(accounts []*BankAccount, scanner *bufio.Scanner) (*BankAccoun
 	return &newAccount, nil
 }
 
-func transferMoney(accounts []*BankAccount, scanner *bufio.Scanner) (int64, int64, error) {
+func transferMoney(accounts []*BankAccount, scanner *bufio.Scanner) (float64, float64, error) {
 	var sender, recipient *BankAccount
 	var err error
 
@@ -393,7 +394,7 @@ func transferMoney(accounts []*BankAccount, scanner *bufio.Scanner) (int64, int6
 		break
 	}
 
-	transferAmount, err := readInt(scanner, "Enter transfer amount: ")
+	transferAmount, err := readFloat(scanner, "Enter transfer amount: ", 0)
 	if err != nil {
 		return 0, 0, fmt.Errorf("Error: %s", err)
 	}
