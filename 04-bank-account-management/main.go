@@ -196,7 +196,7 @@ func main() {
 				continue
 			} else {
 				fmt.Printf("Withdrawal successful. Sender balance: %d\n", senderBalance)
-				fmt.Printf("Withdrawal successful. Beneficiary balance: %d\n", beneficiaryBalance)
+				fmt.Printf("Transfer successful. Beneficiary balance: %d\n", beneficiaryBalance)
 			}
 		case "7":
 			// Calculate Annual Interest
@@ -386,10 +386,10 @@ func transferMoney(accounts []*BankAccount, scanner *bufio.Scanner) (int64, int6
 			continue
 		}
 
-		if accountExists(accounts, recipient.accountNumber) == false {
-			fmt.Printf("Error: account %s does not exist. Please try another account number.\n", recipient.accountNumber)
-			continue
-		}
+		// if accountExists(accounts, recipient.accountNumber) == false {
+		// 	fmt.Printf("Error: account %s does not exist. Please try another account number.\n", recipient.accountNumber)
+		// 	continue
+		// }
 
 		if recipient.accountNumber == sender.accountNumber {
 			fmt.Printf("Error: beneficiary account is the same as the sender's account\n")
@@ -399,6 +399,9 @@ func transferMoney(accounts []*BankAccount, scanner *bufio.Scanner) (int64, int6
 	}
 
 	transferAmount, err := readInt(scanner, "Enter transfer amount: ")
+	if err != nil {
+		return 0, 0, fmt.Errorf("Error: %s", err)
+	}
 
 	// withdrawal 
 	_, err = sender.Withdraw(sender.accountNumber, transferAmount)
@@ -407,6 +410,10 @@ func transferMoney(accounts []*BankAccount, scanner *bufio.Scanner) (int64, int6
 	} else {
 		// deposit
 		_, err = recipient.Deposit(recipient.accountNumber, transferAmount)
+		if err != nil {
+			sender.Deposit(sender.accountNumber, transferAmount)
+			return sender.balance, recipient.balance, fmt.Errorf("Error: %s", err) 
+		}
 	}
 
 	return sender.balance, recipient.balance, nil
