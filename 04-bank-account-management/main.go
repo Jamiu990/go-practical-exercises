@@ -8,6 +8,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 type BankAccount struct {
@@ -313,6 +314,61 @@ func accountExists(accounts []*BankAccount, accNum string) bool {
 	return false
 }
 
+func isDigitsOnly(accountNumber string) bool {
+	if len(accountNumber) == 0 {
+		return false
+	}
+
+	for _, digit := range accountNumber {
+		if !unicode.IsDigit(digit) {
+			return false
+		}
+	}
+
+	return true
+}
+
+func isValidName(name string) bool {
+	name = strings.TrimSpace(name)
+	if strings.HasPrefix(name, "-") || strings.HasSuffix(name, "-") {
+		return false
+	}
+
+	if len(name) == 0 {
+		return false
+	}
+
+	for _, letter := range name {
+		if !unicode.IsLetter(letter) && !unicode.IsSpace(letter) && letter != '-' {
+			return false
+		}
+	}
+
+	return true
+}
+
+func formatName(name string) string {
+	name = strings.Join(strings.Fields(name), " ")
+
+	var result strings.Builder
+	capitaliseNext := true
+
+	for _, letter := range name {
+		if capitaliseNext && unicode.IsLetter(letter) {
+			result.WriteRune(unicode.ToUpper(letter))
+			capitaliseNext = false
+		} else {
+			result.WriteRune(unicode.ToLower(letter))
+		}
+
+		if unicode.IsSpace(letter) || letter == '-' {
+			capitaliseNext = true
+		}
+	}
+
+	return result.String()
+}
+
 func createAccount(accounts []*BankAccount, scanner *bufio.Scanner) (*BankAccount, error) {
 	fmt.Println("==============================================")
 	fmt.Println("WELCOME TO GOLANG BANK! KINDLY FILL THIS FORM.")
@@ -331,6 +387,11 @@ func createAccount(accounts []*BankAccount, scanner *bufio.Scanner) (*BankAccoun
 			continue
 		}
 
+		if !isDigitsOnly(accNumber) {
+			fmt.Println("Error: account number must contain only numbers")
+			continue
+		}
+
 		if accountExists(accounts, accNumber) == true {
 			fmt.Printf("Error: account %s already exists. Please try another account number.\n", accNumber)
 			continue
@@ -340,11 +401,23 @@ func createAccount(accounts []*BankAccount, scanner *bufio.Scanner) (*BankAccoun
 		break
 	}
 
-	ownerName, err := readString(scanner, "Enter your name: ")
-	if err != nil {
-		return nil, err
+	for {
+		ownerName, err := readString(scanner, "Enter your name: ")
+		if err != nil {
+			return nil, err
+		}
+
+		if !isValidName(ownerName) {
+			fmt.Println("Error: account owner name must contain only letters")
+			continue
+		}
+
+		ownerName = formatName(ownerName)
+
+		newAccount.owner = ownerName
+		break
 	}
-	newAccount.owner = ownerName
+	
 	newAccount.balance = 0
 	newAccount.interestRate = 0.02
 
