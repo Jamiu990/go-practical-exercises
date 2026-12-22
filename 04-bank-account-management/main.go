@@ -17,12 +17,7 @@ type BankAccount struct {
 	interestRate  float64
 }
 
-func (account *BankAccount) Deposit(accNumber string, amount float64) (float64, error) {
-
-	if accNumber != account.accountNumber {
-		return account.balance, fmt.Errorf("account number does not match")
-	}
-
+func (account *BankAccount) Deposit(amount float64) (float64, error) {
 	if amount <= 0 {
 		return account.balance, fmt.Errorf("deposit amount must be greater than zero")
 	}
@@ -31,11 +26,7 @@ func (account *BankAccount) Deposit(accNumber string, amount float64) (float64, 
 	return account.balance, nil
 }
 
-func (account *BankAccount) Withdraw(accNumber string, amount float64) (float64, error) {
-	if accNumber != account.accountNumber {
-		return account.balance, fmt.Errorf("account number does not match")
-	}
-
+func (account *BankAccount) Withdraw(amount float64) (float64, error) {
 	if amount <= 0 {
 		return account.balance, fmt.Errorf("withdrawal amount must be greater than zero")
 	}
@@ -48,11 +39,7 @@ func (account *BankAccount) Withdraw(accNumber string, amount float64) (float64,
 	return account.balance, nil
 }
 
-func (account *BankAccount) AnnualInterest(accNum string) (float64, error) {
-	if accNum != account.accountNumber {
-		return 0, fmt.Errorf("account number does not match")
-	}
-
+func (account *BankAccount) AnnualInterest() (float64, error) {
 	interest := float64(account.balance) * account.interestRate
 	return interest, nil
 }
@@ -66,11 +53,7 @@ func (account *BankAccount) DisplayAccountDetails() {
 	fmt.Println("=========================================")
 }
 
-func (account *BankAccount) ApplyAnnualInterest(accNum string) (float64, error) {
-	if accNum != account.accountNumber {
-		return 0, fmt.Errorf("account number does not match")
-	}
-
+func (account *BankAccount) ApplyAnnualInterest() (float64, error) {
 	interest := float64(account.balance) * account.interestRate
 	account.balance += interest
 	return interest, nil
@@ -152,7 +135,7 @@ func main() {
 			account.DisplayAccountDetails()
 		case "4":
 			// Deposit Money
-			accNumber, account, err := bankVerify(accounts, scanner, "Enter account number: ")
+			_, account, err := bankVerify(accounts, scanner, "Enter account number: ")
 			if err != nil {
 				fmt.Println("Error:", err)
 				continue
@@ -164,7 +147,7 @@ func main() {
 				continue
 			}
 
-			newBalance, err := account.Deposit(accNumber, amount)
+			newBalance, err := account.Deposit(amount)
 			if err != nil {
 				fmt.Println("Error:", err)
 			} else {
@@ -172,7 +155,7 @@ func main() {
 			}
 		case "5":
 			// Withdraw Money
-			accNumber, account, err := bankVerify(accounts, scanner, "Enter account number: ")
+			_, account, err := bankVerify(accounts, scanner, "Enter account number: ")
 			if err != nil {
 				fmt.Println("Error:", err)
 				continue
@@ -184,13 +167,14 @@ func main() {
 				continue
 			}
 
-			newBalance, err := account.Withdraw(accNumber, withdrawAmount)
+			newBalance, err := account.Withdraw(withdrawAmount)
 			if err != nil {
 				fmt.Println("Error:", err)
 			} else {
 				fmt.Printf("Withdrawal successful. New balance: %.2f\n", newBalance)
 			}
 		case "6":
+			// transfer money
 			senderBalance, beneficiaryBalance, err := transferMoney(accounts, scanner)
 			if err != nil {
 				fmt.Println(err)
@@ -201,26 +185,26 @@ func main() {
 			}
 		case "7":
 			// Calculate Annual Interest
-			accNumber, account, err := bankVerify(accounts, scanner, "Enter account number: ")
+			_, account, err := bankVerify(accounts, scanner, "Enter account number: ")
 			if err != nil {
 				fmt.Println("Error:", err)
 				continue
 			}
 
-			annualInterest, err := account.AnnualInterest(accNumber)
+			annualInterest, err := account.AnnualInterest()
 			if err != nil {
 				fmt.Println("Error:", err)
 			} else {
 				fmt.Printf("Annual interest: %.2f\n", annualInterest)
 			}
 		case "8":
-			accNumber, account, err := bankVerify(accounts, scanner, "Enter account number: ")
+			_, account, err := bankVerify(accounts, scanner, "Enter account number: ")
 			if err != nil {
 				fmt.Println("Error:", err)
 				continue
 			}
 
-			appliedInterest, err := account.ApplyAnnualInterest(accNumber)
+			appliedInterest, err := account.ApplyAnnualInterest()
 			if err != nil {
 				fmt.Println("Error:", err)
 			} else {
@@ -400,14 +384,14 @@ func transferMoney(accounts []*BankAccount, scanner *bufio.Scanner) (float64, fl
 	}
 
 	// withdrawal 
-	_, err = sender.Withdraw(sender.accountNumber, transferAmount)
+	_, err = sender.Withdraw(transferAmount)
 	if err != nil {
 		return sender.balance, recipient.balance, fmt.Errorf("Error: %s", err)
 	} else {
 		// deposit
-		_, err = recipient.Deposit(recipient.accountNumber, transferAmount)
+		_, err = recipient.Deposit(transferAmount)
 		if err != nil {
-			sender.Deposit(sender.accountNumber, transferAmount)
+			sender.Deposit(transferAmount)
 			return sender.balance, recipient.balance, fmt.Errorf("Error: %s", err) 
 		}
 	}
