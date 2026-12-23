@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -178,6 +179,10 @@ func main() {
 			// transfer money
 			senderBalance, beneficiaryBalance, err := transferMoney(accounts, scanner)
 			if err != nil {
+				if err == io.EOF {
+					fmt.Println("\nExiting program.")
+					return
+				}
 				fmt.Println(err)
 				continue
 			} else {
@@ -431,6 +436,9 @@ func transferMoney(accounts []*BankAccount, scanner *bufio.Scanner) (float64, fl
 	for {
 		_, sender, err = bankVerify(accounts, scanner, "Enter sender account number: ")
 		if err != nil {
+			if errors.Is(err, io.EOF) {
+				return 0, 0, err
+			}
 			fmt.Printf("Error: %s\n", err)
 			continue
 		}
@@ -440,6 +448,9 @@ func transferMoney(accounts []*BankAccount, scanner *bufio.Scanner) (float64, fl
 	for {
 		_, recipient, err = bankVerify(accounts, scanner, "Enter recipient account number: ")
 		if err != nil {
+			if errors.Is(err, io.EOF) {
+				return 0, 0, err
+			}
 			fmt.Printf("Error: %s\n", err)
 			continue
 		}
