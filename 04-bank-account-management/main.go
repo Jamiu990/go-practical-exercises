@@ -42,7 +42,7 @@ func (account *BankAccount) Withdraw(amount float64) (float64, error) {
 }
 
 func (account *BankAccount) AnnualInterest() (float64, error) {
-	interest := float64(account.balance) * account.interestRate
+	interest := account.balance * account.interestRate
 	return interest, nil
 }
 
@@ -179,10 +179,6 @@ func main() {
 			// transfer money
 			senderBalance, beneficiaryBalance, err := transferMoney(accounts, scanner)
 			if err != nil {
-				if err == io.EOF {
-					fmt.Println("\nExiting program.")
-					return
-				}
 				fmt.Println(err)
 				continue
 			} else {
@@ -384,7 +380,7 @@ func createAccount(accounts []*BankAccount, scanner *bufio.Scanner) (*BankAccoun
 	for {
 		accNumber, err := readString(scanner, "Enter a new account number (must be 10 digits): ")
 		if err != nil {
-			return nil, fmt.Errorf("Error: %s", err)
+			return nil, fmt.Errorf("reading account number: %w", err)
 		}
 
 		if len(accNumber) != 10 {
@@ -397,7 +393,7 @@ func createAccount(accounts []*BankAccount, scanner *bufio.Scanner) (*BankAccoun
 			continue
 		}
 
-		if accountExists(accounts, accNumber) == true {
+		if accountExists(accounts, accNumber) {
 			fmt.Printf("Error: account %s already exists. Please try another account number.\n", accNumber)
 			continue
 		}
@@ -464,19 +460,19 @@ func transferMoney(accounts []*BankAccount, scanner *bufio.Scanner) (float64, fl
 
 	transferAmount, err := readFloat(scanner, "Enter transfer amount: ", 0)
 	if err != nil {
-		return 0, 0, fmt.Errorf("Error: %s", err)
+		return 0, 0, fmt.Errorf("reading transfer amount: %w", err)
 	}
 
 	// withdrawal 
-	_, err = sender.Withdraw(transferAmount)
-	if err != nil {
-		return sender.balance, recipient.balance, fmt.Errorf("Error: %s", err)
+	if _, err = sender.Withdraw(transferAmount); err != nil {
+		return sender.balance, recipient.balance, fmt.Errorf("%w", err)
 	} else {
 		// deposit
-		_, err = recipient.Deposit(transferAmount)
-		if err != nil {
-			sender.Deposit(transferAmount)
-			return sender.balance, recipient.balance, fmt.Errorf("Error: %s", err) 
+		if _, err = recipient.Deposit(transferAmount); err != nil {
+			if _, refundErr := sender.Deposit(transferAmount); refundErr != nil {
+				return 0, 0, fmt.Errorf("transfer failed (%w) and refund also failed (%w)", err, refundErr)
+			}
+			return 0, 0, fmt.Errorf("transfer failed (sender refunded): %w", err)
 		}
 	}
 
