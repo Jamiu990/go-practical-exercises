@@ -41,12 +41,12 @@ func (account *BankAccount) Withdraw(amount float64) (float64, error) {
 	return account.balance, nil
 }
 
-func (account *BankAccount) AnnualInterest() (float64, error) {
+func (account BankAccount) AnnualInterest() float64 {
 	interest := account.balance * account.interestRate
-	return interest, nil
+	return interest
 }
 
-func (account *BankAccount) DisplayAccountDetails() {
+func (account BankAccount) DisplayAccountDetails() {
 	fmt.Println("=========================================")
 	fmt.Println("Account Number:", account.accountNumber)
 	fmt.Println("Owner:", account.owner)
@@ -55,10 +55,10 @@ func (account *BankAccount) DisplayAccountDetails() {
 	fmt.Println("=========================================")
 }
 
-func (account *BankAccount) ApplyAnnualInterest() (float64, error) {
-	interest := float64(account.balance) * account.interestRate
+func (account *BankAccount) ApplyAnnualInterest() float64 {
+	interest := account.balance * account.interestRate
 	account.balance += interest
-	return interest, nil
+	return interest
 }
 
 func main() {
@@ -177,13 +177,12 @@ func main() {
 			}
 		case "6":
 			// transfer money
-			senderBalance, beneficiaryBalance, err := transferMoney(accounts, scanner)
+			senderBalance, _, err := transferMoney(accounts, scanner)
 			if err != nil {
 				fmt.Println(err)
 				continue
 			} else {
-				fmt.Printf("Withdrawal successful. Sender balance: %.2f\n", senderBalance)
-				fmt.Printf("Transfer successful. Beneficiary balance: %.2f\n", beneficiaryBalance)
+				fmt.Printf("Transfer successful. Sender balance: %.2f\n", senderBalance)
 			}
 		case "7":
 			// Calculate Annual Interest
@@ -193,12 +192,8 @@ func main() {
 				continue
 			}
 
-			annualInterest, err := account.AnnualInterest()
-			if err != nil {
-				fmt.Println("Error:", err)
-			} else {
-				fmt.Printf("Annual interest: %.2f\n", annualInterest)
-			}
+			annualInterest := account.AnnualInterest()
+			fmt.Printf("Annual interest: %.2f\n", annualInterest)
 		case "8":
 			_, account, err := bankVerify(accounts, scanner, "Enter account number: ")
 			if err != nil {
@@ -206,12 +201,8 @@ func main() {
 				continue
 			}
 
-			appliedInterest, err := account.ApplyAnnualInterest()
-			if err != nil {
-				fmt.Println("Error:", err)
-			} else {
-				fmt.Printf("Interest applied: %.2f New Account balance is: %.2f\n", appliedInterest, account.balance)
-			}
+			appliedInterest := account.ApplyAnnualInterest()
+			fmt.Printf("Interest applied: %.2f New Account balance is: %.2f\n", appliedInterest, account.balance)
 		case "9":
 			fmt.Println("Exiting...")
 			return
@@ -248,22 +239,6 @@ func readString(scanner *bufio.Scanner, prompt string) (string, error) {
 		}
 
 		fmt.Println("Input cannot be empty. Please try again.")
-	}
-}
-
-func readInt(scanner *bufio.Scanner, prompt string) (int64, error) {
-	for {
-		input, err := readLine(scanner, prompt)
-		if err != nil {
-			return 0, err
-		}
-
-		val, err := strconv.ParseInt(input, 10, 64)
-		if err == nil && val >= 0 {
-			return val, nil
-		}
-
-		fmt.Println("Invalid input. Please enter a non-negative whole number.")
 	}
 }
 
@@ -321,7 +296,7 @@ func isDigitsOnly(accountNumber string) bool {
 	}
 
 	for _, digit := range accountNumber {
-		if !unicode.IsDigit(digit) {
+		if digit < '0' || digit > '9' {
 			return false
 		}
 	}
@@ -418,7 +393,7 @@ func createAccount(accounts []*BankAccount, scanner *bufio.Scanner) (*BankAccoun
 		newAccount.owner = ownerName
 		break
 	}
-	
+
 	newAccount.balance = 0
 	newAccount.interestRate = 0.02
 
@@ -463,17 +438,16 @@ func transferMoney(accounts []*BankAccount, scanner *bufio.Scanner) (float64, fl
 		return 0, 0, fmt.Errorf("reading transfer amount: %w", err)
 	}
 
-	// withdrawal 
+	// withdrawal
 	if _, err = sender.Withdraw(transferAmount); err != nil {
 		return sender.balance, recipient.balance, fmt.Errorf("%w", err)
-	} else {
-		// deposit
-		if _, err = recipient.Deposit(transferAmount); err != nil {
-			if _, refundErr := sender.Deposit(transferAmount); refundErr != nil {
-				return 0, 0, fmt.Errorf("transfer failed (%w) and refund also failed (%w)", err, refundErr)
-			}
-			return 0, 0, fmt.Errorf("transfer failed (sender refunded): %w", err)
+	}
+	// deposit
+	if _, err = recipient.Deposit(transferAmount); err != nil {
+		if _, refundErr := sender.Deposit(transferAmount); refundErr != nil {
+			return 0, 0, fmt.Errorf("transfer failed (%w) and refund also failed (%w)", err, refundErr)
 		}
+		return 0, 0, fmt.Errorf("transfer failed (sender refunded): %w", err)
 	}
 
 	return sender.balance, recipient.balance, nil
